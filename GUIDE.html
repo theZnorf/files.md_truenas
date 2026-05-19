@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>files.md on TrueNAS — Deployment Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg:       #0e1117;
+    --surface:  #161b27;
+    --border:   #242d40;
+    --accent:   #3b82f6;
+    --accent2:  #22d3ee;
+    --green:    #4ade80;
+    --yellow:   #fbbf24;
+    --red:      #f87171;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --code-bg:  #0d1117;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* ── Layout ── */
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  nav {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.25rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: .6rem;
+    margin-bottom: 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--accent2);
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  nav ul { list-style: none; }
+  nav li { margin: 2px 0; }
+  nav a {
+    display: block;
+    padding: .35rem .75rem;
+    border-radius: 5px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .85rem;
+    transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--border); }
+  nav .section-label {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 1.2rem .75rem .3rem;
+  }
+
+  /* ── Main ── */
+  main { padding: 3rem 3.5rem; max-width: 860px; }
+
+  h1 {
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: .5rem;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 2.5rem 0 .75rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 1rem;
+  }
+
+  h3 {
+    font-size: .95rem;
+    font-weight: 600;
+    margin: 1.5rem 0 .5rem;
+    color: var(--accent2);
+  }
+
+  p { margin-bottom: .85rem; }
+  p:last-child { margin-bottom: 0; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Badges / tags ── */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .7rem;
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .badge-blue   { background: #1e3a5f; color: var(--accent); }
+  .badge-green  { background: #14532d; color: var(--green); }
+  .badge-yellow { background: #451a03; color: var(--yellow); }
+
+  /* ── Steps ── */
+  .steps { counter-reset: step; }
+  .step {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .step-num {
+    counter-increment: step;
+    width: 2rem; height: 2rem;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: .1rem;
+  }
+  .step-body h3 { margin-top: 0; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    margin: .75rem 0 1rem;
+    position: relative;
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .82rem;
+    color: #a5f3fc;
+  }
+  pre code { color: #cbd5e1; }
+
+  /* syntax highlights (manual) */
+  .kw  { color: #f472b6; }
+  .str { color: #86efac; }
+  .cm  { color: #475569; font-style: italic; }
+  .var { color: #fbbf24; }
+  .num { color: #a78bfa; }
+
+  /* inline code */
+  p code, li code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: .1rem .35rem;
+    color: #fcd34d;
+    font-size: .82rem;
+  }
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-left: 3px solid;
+    padding: .85rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+    font-size: .9rem;
+  }
+  .callout-info    { border-color: var(--accent);  background: #0f1f3a; }
+  .callout-warn    { border-color: var(--yellow);  background: #1c1100; }
+  .callout-success { border-color: var(--green);   background: #052e16; }
+
+  .callout strong { display: block; margin-bottom: .3rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+  .callout-info strong    { color: var(--accent); }
+  .callout-warn strong    { color: var(--yellow); }
+  .callout-success strong { color: var(--green); }
+
+  /* ── Comparison table ── */
+  .compare {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: .88rem;
+  }
+  .compare th {
+    background: var(--surface);
+    padding: .6rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .78rem;
+  }
+  .compare td {
+    padding: .55rem 1rem;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .compare tr:hover td { background: rgba(255,255,255,.02); }
+  .yes { color: var(--green); font-weight: 600; }
+  .no  { color: var(--red); }
+  .partial { color: var(--yellow); }
+
+  /* ── Architecture diagram ── */
+  .arch {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .8rem;
+    line-height: 2;
+    color: #94a3b8;
+    margin: 1rem 0;
+  }
+  .arch .box    { color: var(--accent2); }
+  .arch .arrow  { color: var(--accent); }
+  .arch .label  { color: var(--yellow); }
+
+  /* ── File list ── */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .82rem;
+    line-height: 1.9;
+  }
+  .file-tree .dir  { color: var(--accent2); }
+  .file-tree .file { color: #cbd5e1; }
+  .file-tree .note { color: var(--muted); }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: .85rem; }
+  li { margin-bottom: .3rem; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; }
+    main { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ─── Sidebar ─────────────────────────────────────────────────────── -->
+<nav>
+  <div class="logo"><div class="logo-dot"></div>files.md / TrueNAS</div>
+  <ul>
+    <li class="section-label">Overview</li>
+    <li><a href="#what-is-filesmd">What is files.md?</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#approach">Deployment approach</a></li>
+
+    <li class="section-label">Setup</li>
+    <li><a href="#prerequisites">Prerequisites</a></li>
+    <li><a href="#step1">1 — Build the image</a></li>
+    <li><a href="#step2">2 — Create datasets</a></li>
+    <li><a href="#step3">3 — Deploy via YAML</a></li>
+    <li><a href="#step4">4 — Connect the PWA</a></li>
+
+    <li class="section-label">Reference</li>
+    <li><a href="#env-vars">Environment variables</a></li>
+    <li><a href="#telegram-bot">Telegram bot (opt.)</a></li>
+    <li><a href="#updates">Updating</a></li>
+    <li><a href="#files">Deliverable files</a></li>
+  </ul>
+</nav>
+
+<!-- ─── Main content ─────────────────────────────────────────────────── -->
+<main>
+
+  <h1>🌱 files.md on TrueNAS SCALE</h1>
+  <p class="subtitle">Self-host your personal markdown sync server — step-by-step guide.</p>
+
+  <!-- ── What is files.md ── -->
+  <h2 id="what-is-filesmd">What is files.md?</h2>
+  <p>
+    <a href="https://github.com/zakirullin/files.md" target="_blank">files.md</a> is a lightweight,
+    open-source knowledge base that stores everything in plain <code>.md</code> files.
+    It has two distinct parts:
+  </p>
+  <ul>
+    <li><strong>Web app (PWA)</strong> — a browser-based editor, installable as an app, available publicly at <code>app.files.md</code>.</li>
+    <li><strong>Sync server</strong> — a single Go binary that stores your files and provides a REST sync API. <em>This is what we self-host on TrueNAS.</em></li>
+  </ul>
+  <div class="callout callout-info">
+    <strong>Key insight</strong>
+    You do <em>not</em> need to self-host the web app. The public PWA at <code>app.files.md</code>
+    lets you point it at <em>your own</em> API server. You only run the Go sync server on TrueNAS.
+  </div>
+
+  <!-- ── Architecture ── -->
+  <h2 id="architecture">Architecture overview</h2>
+  <div class="arch">
+<span class="box">┌─────────────────────────────┐</span>
+<span class="box">│  Your browser / phone       │</span>
+<span class="box">│  app.files.md  (public PWA) │</span>
+<span class="box">└──────────────┬──────────────┘</span>
+               <span class="arrow">│  sync API calls (HTTP)</span>
+               <span class="arrow">▼</span>
+<span class="box">┌─────────────────────────────┐</span>
+<span class="box">│  TrueNAS SCALE              │</span>
+<span class="box">│  ┌──────────────────────┐   │</span>
+<span class="box">│  │  filesmd container   │   │</span>
+<span class="box">│  │  Go binary  :8000    │   │</span>
+<span class="box">│  └─────────┬────────────┘   │</span>
+<span class="box">│            │                │</span>
+<span class="box">│  ┌─────────▼────────────┐   │</span>
+<span class="box">│  │  ZFS dataset          │   │</span>
+<span class="box">│  │  /mnt/pool/filesmd/  │   │</span>
+<span class="box">│  │    storage/  *.md    │   │</span>
+<span class="box">│  │    tokens/           │   │</span>
+<span class="box">│  └──────────────────────┘   │</span>
+<span class="box">└─────────────────────────────┘</span>
+  </div>
+
+  <!-- ── Deployment approach ── -->
+  <h2 id="approach">Deployment approach: why "Install via YAML"?</h2>
+
+  <p>TrueNAS SCALE (24.10 "Electric Eel" and later) supports two ways to run custom apps:</p>
+
+  <table class="compare">
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Guided Wizard</th>
+        <th>Install via YAML</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Interface</td>
+        <td>Point-and-click form</td>
+        <td>Docker Compose YAML editor</td>
+      </tr>
+      <tr>
+        <td>Flexibility</td>
+        <td class="partial">Limited</td>
+        <td class="yes">Full Compose spec</td>
+      </tr>
+      <tr>
+        <td>Environment vars</td>
+        <td class="partial">One-by-one</td>
+        <td class="yes">Inline in YAML</td>
+      </tr>
+      <tr>
+        <td>Version-controllable</td>
+        <td class="no">No</td>
+        <td class="yes">Yes — it's just a file</td>
+      </tr>
+      <tr>
+        <td>Suits files.md</td>
+        <td class="partial">Works but tedious</td>
+        <td class="yes">Recommended ✓</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Recommendation: use "Install via YAML".</strong>
+    files.md needs several env vars and volume mounts — the YAML approach lets you paste a single
+    pre-configured file and you're done. It also means your setup is reproducible.
+  </p>
+
+  <div class="callout callout-warn">
+    <strong>One caveat</strong>
+    TrueNAS cannot build Docker images from a <code>Dockerfile</code> through the UI.
+    We work around this by SSHing in once to build the image, then deploying via the UI.
+  </div>
+
+  <!-- ── Prerequisites ── -->
+  <h2 id="prerequisites">Prerequisites</h2>
+  <ul>
+    <li>TrueNAS SCALE 24.10 "Electric Eel" or newer (Docker-based Apps engine).</li>
+    <li>SSH access enabled on TrueNAS (<em>System → Advanced → SSH</em>).</li>
+    <li>Apps pool configured (<em>Apps → Settings → Choose Pool</em>).</li>
+    <li>A ZFS dataset for persistent storage (we'll create it below).</li>
+    <li>The three files delivered with this guide: <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>build-image.sh</code>.</li>
+  </ul>
+
+  <hr>
+
+  <!-- ── Step 1 ── -->
+  <h2 id="step1">Step 1 — Build the Docker image on TrueNAS</h2>
+  <div class="callout callout-info">
+    <strong>Why?</strong>
+    There is no official Docker image for files.md on Docker Hub. We build one locally
+    on TrueNAS using the provided <code>Dockerfile</code>. This only needs to be done
+    once (and again when you want to update).
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Copy the files to TrueNAS</h3>
+        <p>From your local machine, transfer the three files to TrueNAS:</p>
+        <pre><code>scp Dockerfile build-image.sh docker-compose.yml root@&lt;TRUENAS_IP&gt;:/tmp/filesmd/</code></pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>SSH into TrueNAS and run the build script</h3>
+        <pre><code>ssh root@&lt;TRUENAS_IP&gt;
+cd /tmp/filesmd
+chmod +x build-image.sh
+./build-image.sh</code></pre>
+        <p>
+          The script clones the repository, injects the <code>Dockerfile</code>, and
+          runs <code>docker build</code>. The Go compiler is inside the builder stage —
+          nothing needs to be installed on the host.
+        </p>
+        <p>
+          Build time: ~1–3 minutes depending on network speed (downloads Go base image once).
+          Resulting image size: ~20 MB.
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Verify the image exists</h3>
+        <pre><code>docker images filesmd</code></pre>
+        <p>You should see <code>filesmd   latest   ...</code> in the output.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step 2 ── -->
+  <h2 id="step2">Step 2 — Create ZFS datasets for persistent storage</h2>
+  <p>
+    Create two datasets. You can do this through the TrueNAS UI (<em>Datasets → Add Dataset</em>)
+    or via the shell:
+  </p>
+  <pre><code><span class="cm"># Replace "tank" with your actual pool name</span>
+zfs create tank/filesmd
+zfs create tank/filesmd/storage
+zfs create tank/filesmd/tokens</code></pre>
+  <p>
+    These will be mounted into the container as <code>/app/storage</code> (your .md files)
+    and <code>/app/tokens</code> (auth tokens for the sync API).
+  </p>
+
+  <!-- ── Step 3 ── -->
+  <h2 id="step3">Step 3 — Deploy via "Install via YAML" in the TrueNAS UI</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Navigate to the YAML installer</h3>
+        <p>
+          In the TrueNAS web UI: <em>Apps → Discover Apps</em> →
+          click the <strong>⋮</strong> overflow menu (top-right corner of the page) →
+          <strong>Install via YAML</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Configure and paste the Compose file</h3>
+        <p>
+          Open <code>docker-compose.yml</code> and replace all <code>&lt;PLACEHOLDERS&gt;</code>:
+        </p>
+        <ul>
+          <li><code>&lt;TRUENAS_IP&gt;</code> → your TrueNAS LAN IP or hostname (e.g. <code>192.168.1.100</code>)</li>
+          <li><code>&lt;CHANGE_ME_TO_A_LONG_RANDOM_SECRET&gt;</code> → any long random string (e.g. output of <code>openssl rand -hex 32</code>)</li>
+          <li><code>&lt;POOL&gt;</code> → your ZFS pool name (e.g. <code>tank</code>)</li>
+        </ul>
+        <p>Then paste the edited YAML into the <em>Custom Config</em> text area.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Name the app and save</h3>
+        <p>
+          Enter <code>filesmd</code> as the application name, then click <strong>Save</strong>.
+          TrueNAS will start the container. It should transition to <span class="badge badge-green">ACTIVE</span>
+          within a few seconds.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <strong>Verify it's running</strong>
+    Open <code>http://&lt;TRUENAS_IP&gt;:8000</code> in your browser.
+    You should see the files.md landing page or a JSON response from the sync API.
+  </div>
+
+  <!-- ── Step 4 ── -->
+  <h2 id="step4">Step 4 — Connect the PWA to your server</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Open app.files.md in Chrome</h3>
+        <p>Navigate to <a href="https://app.files.md" target="_blank">https://app.files.md</a>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Set your custom API host</h3>
+        <p>Open the browser console (<code>F12</code>) and run:</p>
+        <pre><code>localStorage.setItem('ApiHost', 'http://&lt;TRUENAS_IP&gt;:8000');</code></pre>
+        <p>Then refresh the page. The app will now sync to your self-hosted server.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Install as a PWA (optional but recommended)</h3>
+        <p>
+          In Chrome, click the install icon in the address bar to install files.md
+          as a standalone desktop/mobile app. Your <code>ApiHost</code> setting persists in
+          <code>localStorage</code> after installation.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── Env vars ── -->
+  <h2 id="env-vars">Environment variable reference</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>Variable</th><th>Required</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>API_URL</code></td>
+        <td class="yes">Yes</td>
+        <td>Full URL of the sync API as seen by clients. E.g. <code>http://192.168.1.100:8000</code>. Used for CORS and redirect headers.</td>
+      </tr>
+      <tr>
+        <td><code>APP_URL</code></td>
+        <td class="yes">Yes</td>
+        <td>URL of the web app. Use <code>https://app.files.md</code> unless you self-host the frontend too.</td>
+      </tr>
+      <tr>
+        <td><code>TOKENS_SALT</code></td>
+        <td class="yes">Yes</td>
+        <td>Secret salt for hashing auth tokens. Set once and do not change (it will invalidate all existing tokens).</td>
+      </tr>
+      <tr>
+        <td><code>STORAGE_DIR</code></td>
+        <td class="yes">Yes</td>
+        <td>Container-side path where <code>.md</code> files are stored. Keep as <code>/app/storage</code>.</td>
+      </tr>
+      <tr>
+        <td><code>TOKENS_DIR</code></td>
+        <td class="yes">Yes</td>
+        <td>Container-side path for auth tokens. Keep as <code>/app/tokens</code>.</td>
+      </tr>
+      <tr>
+        <td><code>BOT_API_TOKEN</code></td>
+        <td class="no">Optional</td>
+        <td>Telegram bot token from <a href="https://t.me/BotFather" target="_blank">@BotFather</a>. Only needed if you want a private Telegram bot.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── Telegram bot ── -->
+  <h2 id="telegram-bot">Optional: Telegram bot</h2>
+  <p>
+    files.md has a built-in Telegram bot that lets you quickly dump thoughts on the go.
+    To enable it:
+  </p>
+  <ol>
+    <li>Create a bot via <a href="https://t.me/BotFather" target="_blank">@BotFather</a> and copy the token.</li>
+    <li>Uncomment the <code>BOT_API_TOKEN</code> line in <code>docker-compose.yml</code> and paste your token.</li>
+    <li>Redeploy the app (edit the YAML in TrueNAS UI, save).</li>
+    <li>Configure the bot commands as described in the <a href="https://github.com/zakirullin/files.md/blob/main/docs/bot.md" target="_blank">bot docs</a>.</li>
+  </ol>
+  <div class="callout callout-info">
+    <strong>Note</strong>
+    The bot uses Telegram's pull API, so it does not need any inbound ports opened in your router.
+    It works fine on a LAN-only server with no port-forwarding.
+  </div>
+
+  <!-- ── Updates ── -->
+  <h2 id="updates">Updating files.md</h2>
+  <p>When a new version is released, rebuild the image and restart the container:</p>
+  <pre><code><span class="cm"># 1. SSH into TrueNAS</span>
+ssh root@&lt;TRUENAS_IP&gt;
+
+<span class="cm"># 2. Re-run the build script (pulls latest code from GitHub)</span>
+cd /tmp/filesmd
+./build-image.sh
+
+<span class="cm"># 3. Restart the container via TrueNAS UI OR via CLI:</span>
+docker restart filesmd</code></pre>
+
+  <p>No data is lost — storage lives in the ZFS dataset, outside the container.</p>
+
+  <!-- ── Files ── -->
+  <h2 id="files">Deliverable files</h2>
+  <div class="file-tree">
+    <span class="dir">filesmd-truenas/</span><br>
+    &nbsp;&nbsp;<span class="file">├── Dockerfile</span>          <span class="note">← multi-stage Go build</span><br>
+    &nbsp;&nbsp;<span class="file">├── docker-compose.yml</span>  <span class="note">← paste into TrueNAS YAML editor</span><br>
+    &nbsp;&nbsp;<span class="file">├── build-image.sh</span>      <span class="note">← run once via SSH to build the image</span><br>
+    &nbsp;&nbsp;<span class="file">└── GUIDE.html</span>          <span class="note">← this file</span>
+  </div>
+
+</main>
+</div>
+</body>
+</html>

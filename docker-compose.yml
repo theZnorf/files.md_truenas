@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# files.md – TrueNAS SCALE "Install via YAML" deployment
+#
+# HOW TO USE:
+#   Apps → Discover Apps → ⋮ → Install via YAML
+#   Paste the contents of this file into the "Custom Config" editor.
+#
+# BEFORE DEPLOYING – replace every <PLACEHOLDER> with your own values.
+# ─────────────────────────────────────────────────────────────────────────────
+name: filesmd
+
+services:
+  filesmd:
+    # Image built locally on TrueNAS (see SETUP GUIDE for build steps)
+    image: filesmd:latest
+
+    container_name: filesmd
+    restart: unless-stopped
+
+    # ── Networking ────────────────────────────────────────────────────────────
+    # Map host port 8000 → container port 8000.
+    # If port 8000 is already in use on TrueNAS, change the left-hand number.
+    ports:
+      - "8000:8000"
+
+    # ── Environment variables ──────────────────────────────────────────────────
+    environment:
+      # Full URL the sync API is reachable at FROM your browser / devices.
+      # Use your TrueNAS LAN IP (or hostname) + the port above.
+      - API_URL=http://<TRUENAS_IP>:8000
+
+      # The web app that talks to your API.
+      # Use your TrueNAS LAN IP (or hostname) + the port above.
+      - APP_URL=http://<TRUENAS_IP>:8000
+
+      # Secret salt used to hash/derive user tokens – pick any long random string.
+      - TOKENS_SALT=<CHANGE_ME_TO_A_LONG_RANDOM_SECRET>
+
+      # Where the server stores .md files inside the container.
+      - STORAGE_DIR=/app/storage
+
+      # Where auth tokens are stored inside the container.
+      - TOKENS_DIR=/app/tokens
+
+      # ── Optional: Telegram bot ───────────────────────────────────────────
+      # Uncomment and fill in if you want a private Telegram bot.
+      # - BOT_API_TOKEN=<YOUR_TELEGRAM_BOT_TOKEN>
+
+    # ── Persistent storage ────────────────────────────────────────────────────
+    # Replace the left-hand paths with a dataset on your TrueNAS pool.
+    # Create them first:  Apps → Manage Apps → Storage → Add Volume  OR
+    # just use any path under /mnt/<pool>/<dataset>.
+    volumes:
+      - /mnt/<POOL>/filesmd/storage:/app/storage
+      - /mnt/<POOL>/filesmd/tokens:/app/tokens
+
+    # ── Resource limits (optional, tune to taste) ─────────────────────────────
+    deploy:
+      resources:
+        limits:
+          memory: 256M
